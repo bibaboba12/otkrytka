@@ -179,8 +179,9 @@
     <script>
         // ==========================================
         // НАСТРОЙКИ ВРЕМЕНИ ПЕСНИ (в секундах)
-        const START_SECOND = 0; // С какой секунды начать
-        const END_SECOND = 35;   // На какой секунде остановить
+        // Если вы уже обрезали трек через Base64, оставьте START_SECOND = 0
+        const START_SECOND = 0;  // С какой секунды начать
+        const END_SECOND = 35;   // На какой секунде остановить (или поставьте 999, чтобы играла до конца)
         // ==========================================
 
         const openBtn = document.getElementById('openBtn');
@@ -192,25 +193,20 @@
 
         let isSegmentFinished = false;
 
+        // Сразу ставим значок Play (▶), так как музыка при входе выключена
+        playPauseBtn.textContent = '▶';
+
         cardImg.onerror = function() {
             this.style.display = 'none';
         };
 
+        // 1. Кнопка просто открывает текст и фото открытки (без запуска звука)
         openBtn.addEventListener('click', () => {
             coverScreen.style.display = 'none';
             insideScreen.style.display = 'block';
-            isSegmentFinished = false;
-
-            // Сначала запускаем звук, потом ставим секунду
-            audio.play().then(() => {
-                audio.currentTime = START_SECOND;
-                playPauseBtn.textContent = '⏸';
-            }).catch(err => {
-                alert("Не удалось запустить аудио: " + err.message);
-                playPauseBtn.textContent = '▶';
-            });
         });
 
+        // 2. Автоматическая остановка на нужной секунде (если нужно)
         audio.addEventListener('timeupdate', () => {
             if (!isSegmentFinished && audio.currentTime >= END_SECOND) {
                 audio.pause();
@@ -219,13 +215,18 @@
             }
         });
 
+        // 3. Запуск и пауза песни по нажатию на кнопку в плеере
         playPauseBtn.addEventListener('click', () => {
             if (audio.paused) {
-                if (audio.currentTime < START_SECOND) {
+                if (isSegmentFinished || audio.currentTime < START_SECOND) {
                     audio.currentTime = START_SECOND;
+                    isSegmentFinished = false;
                 }
-                audio.play();
-                playPauseBtn.textContent = '⏸';
+                audio.play().then(() => {
+                    playPauseBtn.textContent = '⏸';
+                }).catch(err => {
+                    console.log("Ошибка запуска:", err);
+                });
             } else {
                 audio.pause();
                 playPauseBtn.textContent = '▶';
