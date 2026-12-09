@@ -158,7 +158,7 @@
             <!-- Текст поздравления -->
             <div class="message-text">
                 Надеюсь тебе понравится мой небольшой подарочек)
-                Пусть каждый день звучит так же тепло и ярко!
+                Включай песню и листай открытку
                 Это про вас с Кириллом)
             </div>
 
@@ -176,11 +176,11 @@
     <!-- Аудиофайл (замените song.mp3 на свой файл) -->
     <audio id="bgMusic" src="song.mp3" preload="auto"></audio>
 
-        <script>
+            <script>
         // ==========================================
         // НАСТРОЙКИ ВРЕМЕНИ ПЕСНИ (в секундах)
         const START_SECOND = 40; // С какой секунды начать
-        const END_SECOND = 75;   // На какой секунде остановить (например, 1:15 = 75)
+        const END_SECOND = 75;   // На какой секунде остановить
         // ==========================================
 
         const openBtn = document.getElementById('openBtn');
@@ -199,31 +199,31 @@
         openBtn.addEventListener('click', () => {
             coverScreen.style.display = 'none';
             insideScreen.style.display = 'block';
-
-            audio.currentTime = START_SECOND;
             isSegmentFinished = false;
-            audio.play().catch(err => {
-                console.log("Ошибка запуска:", err);
+
+            // Сначала запускаем звук, потом ставим секунду
+            audio.play().then(() => {
+                audio.currentTime = START_SECOND;
+                playPauseBtn.textContent = '⏸';
+            }).catch(err => {
+                alert("Не удалось запустить аудио: " + err.message);
                 playPauseBtn.textContent = '▶';
             });
         });
 
-        // Автоматическая остановка на нужной секунде
         audio.addEventListener('timeupdate', () => {
             if (!isSegmentFinished && audio.currentTime >= END_SECOND) {
                 audio.pause();
                 playPauseBtn.textContent = '▶';
-                isSegmentFinished = true; // Чтобы при повторном нажатии Play песня могла играть дальше
+                isSegmentFinished = true;
             }
         });
 
-        // Кнопка паузы/воспроизведения внутри открытки
         playPauseBtn.addEventListener('click', () => {
             if (audio.paused) {
-                // Если отрывок закончился и человек снова жмет Play, 
-                // раскомментируйте строку ниже, если хотите, чтобы отрывок начинался заново:
-                // if (isSegmentFinished) { audio.currentTime = START_SECOND; isSegmentFinished = false; }
-                
+                if (audio.currentTime < START_SECOND) {
+                    audio.currentTime = START_SECOND;
+                }
                 audio.play();
                 playPauseBtn.textContent = '⏸';
             } else {
