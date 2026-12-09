@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С др)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #2c2c2c;
+        }
+        .card {
+            background: #ffffff;
+            width: 100%;
+            max-width: 420px;
+            border-radius: 24px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            text-align: center;
+            transition: all 0.5s ease;
+        }
+        /* Экран до открытия */
+        .cover-screen {
+            padding: 50px 30px;
+        }
+        .envelope-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            display: inline-block;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+        }
+        h1 {
+            font-size: 24px;
+            margin-bottom: 12px;
+            font-weight: 700;
+        }
+        p.subtitle {
+            font-size: 15px;
+            color: #666;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        .btn-open {
+            background: #ff4b6e;
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 8px 20px rgba(255, 75, 110, 0.3);
+            transition: transform 0.2s, background 0.2s;
+        }
+        .btn-open:active {
+            transform: scale(0.96);
+        }
+
+        /* Экран внутри открытки */
+        .inside-screen {
+            display: none;
+            padding: 30px 24px;
+            animation: fadeIn 0.8s ease forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .card-image {
+            width: 100%;
+            height: 240px;
+            object-fit: cover;
+            border-radius: 16px;
+            margin-bottom: 20px;
+            background-color: #f3f3f3;
+        }
+        .message-text {
+            font-size: 16px;
+            line-height: 1.6;
+            color: #333;
+            margin-bottom: 24px;
+            white-space: pre-line;
+        }
+
+        /* Мини-плеер */
+        .player-box {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 14px 18px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #eee;
+        }
+        .track-info {
+            text-align: left;
+            overflow: hidden;
+            padding-right: 10px;
+        }
+        .track-title {
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .track-artist {
+            font-size: 12px;
+            color: #888;
+        }
+        .btn-play-pause {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #2c2c2c;
+            color: #fff;
+            border: none;
+            font-size: 16px;
+            cursor: pointer;
+            flex-shrink: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <!-- 1. Обложка (до нажатия) -->
+        <div class="cover-screen" id="coverScreen">
+            <div class="envelope-icon">💌</div>
+            <h1>У тебя новая открытка</h1>
+            <p class="subtitle">Включи звук на телефоне и нажми на кнопку ниже</p>
+            <button class="btn-open" id="openBtn">Открыть со звуком</button>
+        </div>
+
+        <!-- 2. Разворот открытки (после нажатия) -->
+        <div class="inside-screen" id="insideScreen">
+            <!-- Картинка (замените cover.jpg на свой файл) -->
+            <img src="cover.jpg" alt="Открытка" class="card-image" id="cardImg">
+            
+            <!-- Текст поздравления -->
+            <div class="message-text">
+                Надеюсь тебе понравится мой небольшой подарочек)
+                Пусть каждый день звучит так же тепло и ярко!
+                Это про вас с Кириллом)
+            </div>
+
+            <!-- Плеер -->
+            <div class="player-box">
+                <div class="track-info">
+                    <div class="track-title">Reflections</div>
+                    <div class="track-artist">The Neighbourhood</div>
+                </div>
+                <button class="btn-play-pause" id="playPauseBtn">⏸</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Аудиофайл (замените song.mp3 на свой файл) -->
+    <audio id="bgMusic" src="song.mp3" preload="auto"></audio>
+
+        <script>
+        // ==========================================
+        // НАСТРОЙКИ ВРЕМЕНИ ПЕСНИ (в секундах)
+        const START_SECOND = 40; // С какой секунды начать
+        const END_SECOND = 75;   // На какой секунде остановить (например, 1:15 = 75)
+        // ==========================================
+
+        const openBtn = document.getElementById('openBtn');
+        const coverScreen = document.getElementById('coverScreen');
+        const insideScreen = document.getElementById('insideScreen');
+        const audio = document.getElementById('bgMusic');
+        const playPauseBtn = document.getElementById('playPauseBtn');
+        const cardImg = document.getElementById('cardImg');
+
+        let isSegmentFinished = false;
+
+        cardImg.onerror = function() {
+            this.style.display = 'none';
+        };
+
+        openBtn.addEventListener('click', () => {
+            coverScreen.style.display = 'none';
+            insideScreen.style.display = 'block';
+
+            audio.currentTime = START_SECOND;
+            isSegmentFinished = false;
+            audio.play().catch(err => {
+                console.log("Ошибка запуска:", err);
+                playPauseBtn.textContent = '▶';
+            });
+        });
+
+        // Автоматическая остановка на нужной секунде
+        audio.addEventListener('timeupdate', () => {
+            if (!isSegmentFinished && audio.currentTime >= END_SECOND) {
+                audio.pause();
+                playPauseBtn.textContent = '▶';
+                isSegmentFinished = true; // Чтобы при повторном нажатии Play песня могла играть дальше
+            }
+        });
+
+        // Кнопка паузы/воспроизведения внутри открытки
+        playPauseBtn.addEventListener('click', () => {
+            if (audio.paused) {
+                // Если отрывок закончился и человек снова жмет Play, 
+                // раскомментируйте строку ниже, если хотите, чтобы отрывок начинался заново:
+                // if (isSegmentFinished) { audio.currentTime = START_SECOND; isSegmentFinished = false; }
+                
+                audio.play();
+                playPauseBtn.textContent = '⏸';
+            } else {
+                audio.pause();
+                playPauseBtn.textContent = '▶';
+            }
+        });
+    </script>
+</body>
+</html>
